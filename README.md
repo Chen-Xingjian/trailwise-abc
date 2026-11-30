@@ -4,7 +4,9 @@ Trailwise is an English-language web app for hikers planning an Annapurna Base C
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Chen-Xingjian/trailwise-abc/blob/main/notebooks/abc_rag_walkthrough.ipynb)
 
-**Try the notebook in your browser.** Click the badge and choose **Runtime → Run all**. The default CPU runtime downloads the public data and installs the walkthrough dependencies. The data check should show **85 accepted facts, 20 source records and 85 chunks**. You can inspect a real retrieval result and its prompt, then inspect the frozen blind-test results and all three turns from the presentation. On a configured Mac, Run All also opens the same local chat as the shell launcher and requests a fresh pair of answers from its API.
+**Try live answers in Colab.** Open the badge, choose **Run all**, and allow the GitHub notebook to run if prompted. Keep the default hosted CPU. On first launch it downloads the public data and about 2.74 GB of model weights. Scroll to **Live comparison in Colab**, enter an English question and click **Compare answers**. Both columns answer in your own session, one after the other. Allow a few minutes for a pair of answers on the default CPU. No Mac, GPU, API key or Drive mount is required. A new runtime downloads the model again.
+
+The notebook also displays the **85 accepted facts, 20 source records and 85 chunks**, a retrieval example, the frozen blind-test scores and the three recorded presentation turns. The live CPU comparison uses Qwen3.5-4B in GGUF format with a lightweight hash-based index. The Mac uses MLX and Qwen semantic embeddings. Recorded Mac scores apply to their original evaluation.
 
 ![Trailwise displaying its side-by-side answer comparison](outputs/demo-comparison.jpg)
 
@@ -39,7 +41,7 @@ python -m pip install jupyterlab ipykernel
 python -m jupyterlab notebooks/abc_rag_walkthrough.ipynb
 ```
 
-Choose **Run All**. The last cell calls the same launcher, opens the same [local chat](http://127.0.0.1:8765/), and requests a fresh RAG and baseline answer. You can use either entry first. A running instance is reused after its application fingerprint, release, semantic index and generation settings are checked. Colab’s hosted CPU runs the document and retrieval walkthrough and replays the presentation evidence. Live generation uses the configured Mac.
+Choose **Run All**. The last cell calls the same launcher, opens the same [local chat](http://127.0.0.1:8765/), and requests a fresh RAG and baseline answer. You can use either entry first. A running instance is reused after its application fingerprint, release, semantic index and generation settings are checked. Colab’s hosted CPU runs its own model and displays a live two-column notebook panel.
 
 ## What the guide knows
 
