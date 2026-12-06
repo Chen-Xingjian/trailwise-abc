@@ -54,8 +54,10 @@ jobs:
                       exec(compile("".join(cell["source"]), cell["id"], "exec"), session)
           for result in ("85 accepted facts, 20 source records, 85 chunks", "Preview retrieval:",
                          "with RAG 15/32, without RAG 13/32", "with RAG 2/8, without RAG 3/8",
-                         "Recorded turn 3", "CPU walkthrough complete"):
+                         "Recorded turn 3"):
               assert result in output.getvalue(), result
+          assert session["hosted"] is False
+          assert "cloud_session" not in session
           PYTHON
       - name: Lint application and checks
         run: ruff check app scripts tests

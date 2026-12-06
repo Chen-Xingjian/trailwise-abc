@@ -1,26 +1,56 @@
 # Trailwise · Annapurna Base Camp trekking assistant
 
-Trailwise is an English-language web app for hikers planning an Annapurna Base Camp (ABC) trek in Nepal. It compares five published approaches and answers questions about walking time, equipment, weather and preparation. A split-screen chat lets you ask the same question with and without retrieval-augmented generation (RAG), then inspect the evidence behind the guide’s reply.
+**How long did it take to walk from Deurali to Annapurna Base Camp?** On one documented trek, KeiTreks recorded **4 h 30 min moving** and **7 h 43 min including stops**. Trailwise lets a hiker ask that question in English, compare the same language model with and without a reviewed trail guide, and inspect the record behind the answer. [See the original conversation](outputs/weather-stage-gear-first-answers.json)
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Chen-Xingjian/trailwise-abc/blob/main/notebooks/abc_rag_walkthrough.ipynb)
+[![Open the live comparison in Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Chen-Xingjian/trailwise-abc/blob/main/notebooks/abc_rag_walkthrough.ipynb) · [Evaluation results](#evaluation) · [Mac setup](#run-the-full-web-app-on-a-mac)
 
-**Try live answers in Colab.** Open the badge, choose **Run all**, and allow the GitHub notebook to run if prompted. Keep the default hosted CPU. On first launch it downloads the public data and about 2.74 GB of model weights. Scroll to **Live comparison in Colab**, enter an English question and click **Compare answers**. Both columns answer in your own session, one after the other. Allow a few minutes for a pair of answers on the default CPU. No Mac, GPU, API key or Drive mount is required. A new runtime downloads the model again.
+![Trailwise web app showing the user's question, two answer columns and an expandable source panel](outputs/demo-comparison.jpg)
 
-The notebook also displays the **85 accepted facts, 20 source records and 85 chunks**, a retrieval example, the frozen blind-test scores and the three recorded presentation turns. The live CPU comparison uses Qwen3.5-4B in GGUF format with a lightweight hash-based index. The Mac uses MLX and Qwen semantic embeddings. Recorded Mac scores apply to their original evaluation.
+## Try it
 
-![Trailwise displaying its side-by-side answer comparison](outputs/demo-comparison.jpg)
+Open Colab, choose **Run all**, and scroll to **Live comparison in Colab**. Enter a new question and select **Compare answers**. The default CPU downloads about 2.74 GB of weights on first use and generates the two replies in sequence. Allow a few minutes per pair. You can run the demo without a GPU, API key or local installation.
 
-## Try the conversation
+> For the uphill leg from Bamboo to Deurali, how many minutes did KeiTreks actually spend moving?
 
-1. **“What’s the weather forecast for Annapurna Base Camp tomorrow?”** Both columns can check the same dated forecast.
-2. **“On the six-day trek from Siwai, how long did KeiTreks actually spend walking from Deurali to ABC?”** The trip log records **4 h 30 min moving** and **7 h 43 min including stops** on that uphill stage.
-3. **“Given that forecast, what gear should I bring for that stretch?”** In the recorded demonstration, both versions asked for the date again. The guide also asked for the forecast point. Neither delivered a packing suggestion.
+In a hosted CPU test, the guide returned **306 minutes** with the stage record. The baseline said it lacked the trip log and offered a general estimate. Expand **Retrieved guide records** to check which quantity the source measured. Both the test question and any follow-ups run in your own Colab session.
 
-This example shows both the value of a documented observation and a failure to use that evidence across topics. [Read the three original turns](outputs/weather-stage-gear-first-answers.json).
+## What I built
 
-## Run locally on an Apple Silicon Mac
+| Engineering decision | Implementation |
+| --- | --- |
+| **Make individual claims traceable.** A walking time belongs to a particular route version, direction and measurement. | I curated **85 accepted facts from 20 source records** and indexed each fact as one chunk. Each record retains its qualifications and source location. The release loader verifies the manifest before indexing. [Data release](documents/abc-six-day/) · [Release loader](app/release.py) |
+| **Keep the selected route across follow-ups.** A request for “day four” depends on the itinerary already in the conversation. | The app tracks the selected approach and stage across overview, detailed-plan and day-specific requests. Regression tests exercise these sequences across five published approaches. [Route comparison](documents/ABC_ITINERARY_AUDIT.md) · [Conversation tests](tests/test_variant_plans.py) |
+| **Make the comparison inspectable.** Both answer columns receive the same question and use the same generator configuration within a session. | The guide retrieves evidence or reads a reviewed measurement directly. The baseline has its own chat history. Both can request the same weather and trail tools. The app records which path produced a reply. [Request handling](app/main.py) · [Retrieval](app/retrieval.py) · [Answer generation](app/service.py) |
 
-The full app uses **Python 3.12**, a local MLX generation server and two pinned model downloads. From a terminal with Git and Python 3.12 installed:
+The five approaches start at Jhinu Danda, Siwai, Ghandruk or Nayapul/Birethanti, or travel via Ghorepani and Poon Hill. Detailed observed stage measurements cover the six-day Siwai reference. Equipment and preparation records draw on selected National Park Service, CDC and Wikivoyage guidance. Historical ERA5 climate summaries are stored separately from dated forecasts and published trail notices. [Data guide](documents/README.md) · [Source permissions and attribution](NOTICE.md)
+
+## Evaluation
+
+I compared the complete guide and baseline on **16 held-out scenarios** covering route planning, gear, weather and preparation. Twelve were single-topic questions and four were two-turn conversations. Each arm got one attempt with matched model settings and live tools switched off. One assessor scored the first replies with the mode labels hidden. [Protocol](outputs/abc-control-blind-20261125/protocol.json) · [Questions](outputs/abc-control-blind-20261125/questions.json)
+
+| Frozen Mac evaluation | With RAG | Without RAG |
+| --- | ---: | ---: |
+| Final answers across all 16 scenarios | 15/32 | 13/32 |
+| Final answers on the four combined scenarios | 2/8 | 3/8 |
+| Scenarios won outright | 5 | 5 |
+
+**Six scenarios tied.** The guide could recover a trip-specific measurement, while the baseline scored higher on the combined subset. In a separate recorded conversation, both columns had just shown a forecast but asked for the date again when the user requested gear advice. That failure identifies a concrete improvement target: carry the forecast date and trail section into the equipment follow-up. The small sample and single assessor limit any claim about general performance. [First replies and retrieved IDs](outputs/abc-control-blind-20261125/first-answers.jsonl) · [Scores](outputs/abc-control-blind-20261125/results.json) · [Recorded follow-up](outputs/weather-stage-gear-first-answers.json)
+
+## Runtime and reproduction
+
+| | Apple Silicon Mac | Google Colab CPU |
+| --- | --- | --- |
+| Interface | FastAPI and browser-based chat | Interactive two-column notebook |
+| Generator | Qwen3.5-4B, 4-bit MLX | Qwen3.5-4B, Q4_K_M GGUF with llama.cpp |
+| Retrieval | Qwen3-Embedding-0.6B and Qdrant Local | Lightweight word-hash embeddings and Qdrant Local |
+| Data | 85 reviewed chunks | Same 85 reviewed chunks |
+
+The scores above belong to the frozen Mac experiment. Colab trades semantic retrieval for a lighter CPU setup, so its answers can differ. [Mac model revisions](config/model_pins.json) · [Colab implementation](notebooks/abc_rag_walkthrough.ipynb)
+
+### Run the full web app on a Mac
+
+<details>
+<summary>Setup and launch commands (Apple Silicon, Python 3.12)</summary>
 
 ```sh
 git clone https://github.com/Chen-Xingjian/trailwise-abc.git
@@ -31,65 +61,26 @@ python scripts/download_models.py
 ./run-abc-live.command
 ```
 
-Open **[the local chat](http://127.0.0.1:8765/)** after startup. On later runs, use just the last command. The model service uses port 8081. Ctrl+C stops both services. Weights and indexes are stored in the Mac’s cache. Model downloads require internet access. Live forecasts, notices and source checks also need a connection. The public repository hosts the code and examples. The web app runs on your computer.
+Open the [local chat](http://127.0.0.1:8765/) after startup. For subsequent sessions, run the last command. Ctrl+C stops the app and model server. Model downloads and live weather or notice lookups need internet access.
 
-**Notebook entry on the same Mac.** After the one-time setup above, activate the same environment, install Jupyter once, and open the walkthrough from the repository folder.
+To use Jupyter on the same configured Mac, activate the environment above, run `python -m pip install jupyterlab ipykernel`, then `python -m jupyterlab notebooks/abc_rag_walkthrough.ipynb` and choose **Run All**.
 
-```sh
-source ~/Library/Caches/Trailwise/nepal-trail-rag/fresh-venv/bin/activate
-python -m pip install jupyterlab ipykernel
-python -m jupyterlab notebooks/abc_rag_walkthrough.ipynb
-```
+</details>
 
-Choose **Run All**. The last cell calls the same launcher, opens the same [local chat](http://127.0.0.1:8765/), and requests a fresh RAG and baseline answer. You can use either entry first. A running instance is reused after its application fingerprint, release, semantic index and generation settings are checked. Colab’s hosted CPU runs its own model and displays a live two-column notebook panel.
+<details>
+<summary>Validate the data and run the offline tests</summary>
 
-## What the guide knows
-
-| Topic | Sources and scope |
-| --- | --- |
-| Route and schedule | Published schedules for Jhinu Danda, Siwai, Ghandruk, Nayapul/Birethanti and the Ghorepani–Poon Hill approach. Each schedule distinguishes walking, driving and mixed days. Detailed measurements come from KeiTreks’ single six-day Siwai reference. [Compare the daily stages](documents/ABC_ITINERARY_AUDIT.md). |
-| Equipment and preparation | Selected National Park Service, Wikivoyage and CDC guidance, with the original qualifications attached. Hikers can discuss gear and past experience. Individual medical clearance is outside the app’s scope. |
-| Season and current conditions | ERA5 summaries describe historical conditions near three points. DWD ICON through Open-Meteo supplies dated forecasts. Nepal Tourism Board and municipal notices can identify published updates. An empty notice search leaves trail access unresolved. |
-
-Both entry points use the **presentation release with 85 facts from 20 source records**. The release ID is `ABC-KT06-LOCAL-TEST-20261122-R1`. Its five release files match the frozen coursework package byte for byte. G09 is the project’s own reminder to confirm booking terms. The original review is preserved with the publication context in [NOTICE.md](NOTICE.md). [Data guide](documents/README.md) · [Attribution and reuse terms](documents/abc-six-day/ATTRIBUTION.txt)
-
-## How the comparison works
-
-Both columns use the same local **Qwen3.5-4B** configuration for text generation. The guide represents reviewed passages with **Qwen3-Embedding-0.6B**, searches **Qdrant Local**, and supplies matching evidence to the model. For some stage measurements it can read a reviewed field directly. The baseline uses its own conversation history and the model’s knowledge. Both can use the same public weather and trail tools when enabled. **View sources** exposes the records or external lookup behind a reply. [Model revisions](config/model_pins.json) · [Runtime and source checks](docs/DEPLOYMENT.md)
-
-## Evaluation and limitations
-
-The frozen offline comparison used 12 single-topic questions and four two-turn scenarios. Both modes used the same model settings with live tools off. One grader scored the first replies with mode labels hidden. The final turn of each scenario contributed up to two points. Opening turns were scored separately.
-
-| Frozen result on the coursework edition | With RAG | Without RAG |
-| --- | ---: | ---: |
-| Final turns, all 16 scenarios | 15/32 | 13/32 |
-| Final turns, four combined scenarios | 2/8 | 3/8 |
-| Scenarios won outright | 5 | 5 |
-
-Six cases tied. The comparison measures the complete application modes, including structured lookups. It gives limited evidence about multi-turn reliability or other trekking areas. The weather demonstration above was a separate live run. These scores belong to the original 85-fact edition. [Questions](outputs/abc-control-blind-20261125/questions.json) · [First replies and retrieved IDs](outputs/abc-control-blind-20261125/first-answers.jsonl) · [Scores](outputs/abc-control-blind-20261125/results.json)
-
-## Repository guide
-
-| Path | Contents |
-| --- | --- |
-| [documents/](documents/) | Reviewed facts, source registry, scope, checksums and itinerary audit |
-| [notebooks/](notebooks/) | Walkthrough from a source record to retrieval and answer comparison |
-| [outputs/](outputs/) | Selected first replies, scores and demonstration evidence |
-| [app/](app/) | FastAPI chat, browser interface, retrieval, model integration and live tools |
-| [scripts/](scripts/) and [tests/](tests/) | Setup, release validation, ingestion and automated checks |
-| [docs/](docs/) | Architecture, data cleaning, deployment and earlier review notes |
-
-The documents, notebooks and outputs layout follows the [CP5403 assessment reference project](https://github.com/Georgegiri/cp5403-rag-assessment-helper).
-
-## Verify the release
-
-From the project environment with development dependencies installed:
+From the repository root with the development environment active and Node.js installed:
 
 ```sh
+python -m pip install -e '.[dev]'
 python scripts/validate_release.py --release documents/abc-six-day
 python -m pytest -q
 node --test tests/*.test.mjs
 ```
 
-The JavaScript tests require Node.js. The offline tests run without model weights. New facts go through source and licence review, release validation and re-indexing. [Cleaning and ingestion](docs/CLEANING_AND_INGESTION.md) · [Source, code and model notices](NOTICE.md)
+GitHub Actions checks the release, the offline notebook path, Python tests and browser logic. [Workflow and runs](https://github.com/Chen-Xingjian/trailwise-abc/actions/workflows/ci.yml)
+
+</details>
+
+Originally developed for the JCU CP5403 assessment. The documents, notebooks and outputs layout follows the [course reference project](https://github.com/Georgegiri/cp5403-rag-assessment-helper). Data and model reuse terms are listed in the [project notices](NOTICE.md).
