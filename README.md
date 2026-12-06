@@ -36,6 +36,8 @@ I compared the complete guide and baseline on **16 held-out scenarios** covering
 
 **Six scenarios tied.** The guide could recover a trip-specific measurement, while the baseline scored higher on the combined subset. In a separate recorded conversation, both columns had just shown a forecast but asked for the date again when the user requested gear advice. That failure identifies a concrete improvement target: carry the forecast date and trail section into the equipment follow-up. The small sample and single assessor limit any claim about general performance. [First replies and retrieved IDs](outputs/abc-control-blind-20261125/first-answers.jsonl) · [Scores](outputs/abc-control-blind-20261125/results.json) · [Recorded follow-up](outputs/weather-stage-gear-first-answers.json)
 
+**After repairs.** On a later Mac build, the guide scored **32/32 on a regression replay of the same 16 scenarios**. The replay reused the repair-stage grades after verifying that each answer and its ordered evidence IDs and hashes matched the previously graded output. This checks that the fixes held on known questions. Performance on new questions after those fixes remains unmeasured by this replay. [Per-turn replay and build revision](outputs/abc-control-regression-replay.json)
+
 ## Runtime and reproduction
 
 | | Apple Silicon Mac | Google Colab CPU |

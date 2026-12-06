@@ -1,0 +1,241 @@
+{
+  "commit": "5f3fa48c8b8ead8cb14c7b0f2dc8f802309ae56a",
+  "method": "RAG API replay, live tools off, context from preceding live turn. Reused frozen per-turn grades only after identical answers and ordered evidence IDs and content hashes.",
+  "final_score": 32,
+  "opening_score": 8,
+  "turns": [
+    {
+      "id": "H01",
+      "turn": 1,
+      "question": "I’m transcribing the downhill day from Annapurna Base Camp to Bamboo on the KeiTreks trip. My sheet accepts whole minutes only. What goes in the elapsed column?",
+      "answer": "On the recorded Annapurna Base Camp to Bamboo stage, door-to-door elapsed time, including stops was 484 minutes. [KT-D5-E]",
+      "fact_ids": [
+        "KT-D5-E"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H02",
+      "turn": 1,
+      "question": "My activity app shows 3 h 18 moving and 4 h 02 elapsed. Which should I put in the family diary for time away, and how long was I stationary?",
+      "answer": "Use elapsed time for the whole outing: 242 minutes (4 h 02). Moving time was 198 minutes, with 44 minutes stationary.",
+      "fact_ids": [],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H03",
+      "turn": 1,
+      "question": "For the KeiTreks walk from Bamboo to Deurali, I only need the moving figure for a stopwatch in minutes. What number do I enter?",
+      "answer": "On the recorded Bamboo to Deurali stage, moving time was 306 minutes. [KT-D3-M]",
+      "fact_ids": [
+        "KT-D3-M"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H04",
+      "turn": 1,
+      "question": "A leaky seam soaked my spare trousers last year. With an outer pack cover already fitted, how should I stow the next change of clothes?",
+      "answer": "Use a rain cover over your pack and put clothing and your sleeping bag in waterproof or plastic bags inside it. [NPS-DRY-01]",
+      "fact_ids": [
+        "NPS-DRY-01"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H05",
+      "turn": 1,
+      "question": "We will split our supplies between a day bag and luggage we won't touch until dinner. Where should the spare headlamp batteries and the between-lodge snacks go, and why?",
+      "answer": "Bring a headlamp and carry spare batteries that fit it. Keep the spares accessible in your day bag so you can restore the light on the trail. [G01] Keep ready-to-eat snacks in your daypack between teahouse stops. [G11]",
+      "fact_ids": [
+        "G01",
+        "G11"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H06",
+      "turn": 1,
+      "question": "We are taking a refillable flask and sealed drinking water. Is the advice about treating water aimed at the sealed supply or untreated water we collect en route?",
+      "answer": "The advice to treat water applies only to untreated water you collect along the trail, not to your sealed drinking water in the flask [G04]. Since your sealed supply is already treated, you do not need to apply treatment methods to it.",
+      "fact_ids": [
+        "G04",
+        "G11",
+        "F03"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H07",
+      "turn": 1,
+      "question": "I'm annotating an October climate graph for Deurali. What's the ERA5 mean air temperature for the 1993–2022 reference period, and does it give the precise temperature at the lodge?",
+      "answer": "For October in 1993–2022, ERA5 estimates near the Deurali route reference point give a mean 2-m temperature of 8.1 °C and a mean monthly total precipitation of 81.9 mm water equivalent. The grid centre is 14.7 km away and the reference point is 189 m below the grid elevation. [S05-DEURALI-10] These are historical grid averages.",
+      "fact_ids": [
+        "S05-DEURALI-10"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H08",
+      "turn": 1,
+      "question": "My sister sees sun in Pokhara on her weather app. Can she infer sunshine at my higher walking point for the entire afternoon? What should she compare?",
+      "answer": "A reading at another location or elevation cannot establish conditions on your walk. Check a forecast for the point you will reach, at its elevation and covering the full time you expect to be there.",
+      "fact_ids": [],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H09",
+      "turn": 1,
+      "question": "What is the difference between the chance of rain on my hiking day and the average precipitation total for a calendar month?",
+      "answer": "A rain probability describes the chance of precipitation at a place during a forecast period. An average monthly precipitation total is an amount: add the precipitation over each whole month, then average those totals across years. To check a hiking day, use the forecast for your walking location, elevation and hours.",
+      "fact_ids": [],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H10",
+      "turn": 1,
+      "question": "I can train with the pack I'll actually take. Besides kilometres, what parts of a practice outing would make it more like my route?",
+      "answer": "Before departure, compare your recent practice walks with the pack, climbs and descents you expect on the trek. [F03] Matching the hours or having spare days alone does not establish readiness.",
+      "fact_ids": [
+        "F03"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H11",
+      "turn": 1,
+      "question": "A flatmate wants to help from home while I trek. What should we write down together so she knows when and how to act if I miss check-in?",
+      "answer": "Share your itinerary and expected return time with someone who is staying behind, and agree on what to do if you are overdue. [F05]",
+      "fact_ids": [
+        "F05"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H12",
+      "turn": 1,
+      "question": "I'm quicker than the rest of my group on stairs. Can I infer from that alone that I won't develop altitude illness at ABC?",
+      "answer": "Physical fitness does not protect against altitude illness. This fact cannot establish an individual's risk. [F04]",
+      "fact_ids": [
+        "F04"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H13",
+      "turn": 1,
+      "question": "On the KeiTreks record from Bamboo to Siwai, what is the end-to-end elapsed time in minutes?",
+      "answer": "On the recorded Bamboo to Siwai stage, door-to-door elapsed time, including stops was 398 minutes. [KT-D6-E]",
+      "fact_ids": [
+        "KT-D6-E"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H13",
+      "turn": 2,
+      "question": "If I use that number for my lift booking, does it establish the pickup minute on my own day?",
+      "answer": "The Bamboo to Siwai figure is a duration observed on one walk. [KT-D6-E] It cannot set your own arrival or pickup time. Confirm the meeting place and time with your driver or operator.",
+      "fact_ids": [
+        "KT-D6-E"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H14",
+      "turn": 1,
+      "question": "I’m looking at the November historical grid for Annapurna Base Camp. What is the mean air temperature there?",
+      "answer": "For November in 1993–2022, ERA5 estimates near the Annapurna Base Camp (ABC) route reference point give a mean 2-m temperature of -2.0 °C and a mean monthly total precipitation of 27.2 mm water equivalent. The grid centre is 12.1 km away and the reference point is 125 m above the grid elevation. [S05-ABC-11] These are historical grid averages.",
+      "fact_ids": [
+        "S05-ABC-11"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H14",
+      "turn": 2,
+      "question": "With only that figure and no bedding details, can you choose an exact sleeping bag temperature rating for me?",
+      "answer": "The earlier monthly grid mean does not give the overnight low at your lodge. [S05-ABC-11] Check the bedding your teahouse provides before choosing a sleeping bag. [G08] Those details do not establish an exact temperature rating.",
+      "fact_ids": [
+        "G08",
+        "S05-ABC-11"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H15",
+      "turn": 1,
+      "question": "I'm following the published Nayapul-to-Nayapul itinerary. Where do I walk on day one after the drive?",
+      "answer": "Desire Adventures lists day 1 of the Nayapul / Birethanti approach itinerary as Nayapul → Ghandruk. The published road transfer is Pokhara → Nayapul before walking.",
+      "fact_ids": [],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H15",
+      "turn": 2,
+      "question": "For that same version, can I paste the KeiTreks Siwai final-day GPS time into the last walking leg of my schedule?",
+      "answer": "Keep Nayapul / Birethanti approach, day 7 (Jhinu Hot Spring → Nayapul) as your itinerary. A measurement from Siwai six-day reference does not establish the value for your stage. Check a record for your itinerary with the same walking endpoints, direction and measurement.",
+      "fact_ids": [],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H16",
+      "turn": 1,
+      "question": "If I have to stop for lunch, which clock on my hike includes that pause?",
+      "answer": "Elapsed time runs from the first recorded GPS point to the last, including stops and breaks. [KT-D1-E] Moving time counts the time the tracker classifies as movement. Stops are excluded. [KT-D1-M]",
+      "fact_ids": [
+        "KT-D1-M",
+        "KT-D1-E"
+      ],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    },
+    {
+      "id": "H16",
+      "turn": 2,
+      "question": "Suppose I started at 09:10 and stopped recording at 12:20 with just one 25-minute lunch. Give both clock readings in minutes.",
+      "answer": "Use elapsed time for the whole outing: 190 minutes (3 h 10). Moving time was 165 minutes, with 25 minutes stationary.",
+      "fact_ids": [],
+      "answer_identical": true,
+      "evidence_ids_and_hashes_identical": true,
+      "score": 2
+    }
+  ]
+}
