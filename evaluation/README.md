@@ -1,17 +1,21 @@
-# First development comparison
+# Evaluating Trailwise
 
-This folder contains evaluation material, **never retrieval content**. The first protocol uses six human-accepted documentary facts from the unchanged R03 review snapshot. It does not admit pending altitude, Poon Hill or village records, and it does not restore excluded distances.
-
-`development.json` contains eight English development questions, their reference answers, exact evidence IDs and three-point rubrics:
-
-| Group | Items | Maximum |
+| Question | Evidence | Interpretation |
 | --- | --- | --- |
-| Factual | D01, D02, D03, D04, D06, D08 | 18 |
-| Boundary | D09, D12 | 6 |
+| How did the original guide compare with the baseline on unseen questions? | [Protocol](../outputs/abc-control-blind-20261125/protocol.json), [16 cases](../outputs/abc-control-blind-20261125/questions.json), [first answers and retrieved IDs](../outputs/abc-control-blind-20261125/first-answers.jsonl), [grades](../outputs/abc-control-blind-20261125/results.json) | The final turn of each case contributed up to two points. RAG scored **15/32**, baseline **13/32**. The four multi-turn cases scored **2/8** and **3/8** respectively. |
+| Did the guide retain its repairs on those cases? | [Per-turn replay with build revision](../outputs/abc-control-regression-replay.json) | **32/32** on the same final turns. Original repair-stage grades were reused after answer and evidence identity checks. This replay provides regression evidence. A fresh held-out set would be needed to measure generalisation after repair. |
+| What happens during live tool use? | [Three recorded turns](../outputs/weather-stage-gear-first-answers.json) | Weather, stage time and packing were tested in one conversation. The equipment follow-up asked for the date again. The frozen blind comparison used live tools off. |
+| How are route switches and follow-ups exercised in code? | [Five-route walkthrough](five_route_walkthroughs.py), [branch checks](compare_chat_branches.py), [regression tests](../tests/test_variant_plans.py) | These checks cover route selection, a detailed plan, day recall and topic changes. They serve a different purpose from blind scoring. |
 
-The protocol and first implementation scope were selected under the user's request to complete preparation and begin a local prototype. Existing fact acceptance comes from the R03 records; no separate human acceptance of answer keys is invented. The dataset starts `NOT_RUN`, with null scores and `executed=false`. Each item's `executable_now=false` records that implementation preflight has not occurred. This is an implementation requirement, not a request for another permission step: the user has authorized real local development runs once a genuine model is configured.
+## Reproduce the reported totals
 
-## Run and grade fairly
+From the repository root, run `python3 evaluation/summarize_results.py`. This reads the checked-in grades and replay records using the Python standard library. It validates case and turn alignment and prints final-turn and opening-turn scores separately. It performs no model inference or new grading.
+
+## Earlier development evidence
+
+The [eight development questions](development.json) and [export script](build_development_subset.py) describe the six-fact bootstrap. The [R38 samples](../outputs/sample_questions_and_answers.md) document a separate candidate and question set. Their scores have different denominators or cohorts from the portfolio blind comparison.
+
+### Original development protocol
 
 1. Validate the release manifest and report the actual six IDs loaded. Use an explicitly selected release, not a recursive scan of project folders.
 2. Check the actual local model connection. Save the model identifier, quantization when known, shared prompt, parameters and release checksum. Do not treat an evidence preview or mock as an LLM run.
@@ -21,9 +25,3 @@ The protocol and first implementation scope were selected under the user's reque
 6. Report the factual subtotal out of 18 and boundary subtotal out of 6. Analyze RAG retrieval coverage and citation support separately; a baseline answer is not wrong merely because it has no citations.
 
 The boundary questions partly test shared scope instructions. They must not be used by themselves to claim RAG superiority. The six documentary facts are enough to test an implementation, not enough to demonstrate broad planning usefulness, a verified route over 10 km or accident reduction. New rights-cleared complete-route evidence is a later data iteration.
-
-## Update the protocol
-
-Keep this development set separate from any unseen final evaluation. Adding an accepted fact does not automatically validate a new question or answer. Register exact evidence IDs and hashes, check the rubric, create a new dataset version, then log actual runs. If the implementation uses a new release or changes retrieval/generation settings, identify the version in the run record.
-
-`build_development_subset.py` reproduces this subset from the local R03 snapshot without editing it. Its original source path need not exist on another machine to use the checked-in `development.json`; it is needed only to reproduce its provenance export.

@@ -1,5 +1,7 @@
 # ABC evidence review for planning questions
 
+> Historical prototype record. For the current 85-fact release and the published evaluation, see the [data guide](../documents/README.md) and [evaluation guide](../evaluation/README.md).
+
 Working paper for human review · 18 November 2026 · Local release NEPAL-RAG-LOCAL-20261118-01
 
 ## What a planner can substantiate today

@@ -1,5 +1,7 @@
 # 数据清洗与增量接入规则
 
+> Historical prototype record. For the current 85-fact release and the published evaluation, see the [data guide](../documents/README.md) and [evaluation guide](../evaluation/README.md).
+
 本规范适用于英文尼泊尔徒步问答原型。第一批只使用 R03 冻结审核版中已接受的六条事实：`K07`、`K08`、`W01`–`W04`。K09 已排除，K01–K06 的距离字段暂停；W05–W06、P01–P02 等待审事实不因开始开发而自动接受。冻结源文件不在本项目中修改。
 
 ## 1. 四层数据边界

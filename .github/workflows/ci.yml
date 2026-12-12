@@ -59,6 +59,8 @@ jobs:
           assert session["hosted"] is False
           assert "cloud_session" not in session
           PYTHON
+      - name: Reproduce published evaluation totals
+        run: python evaluation/summarize_results.py
       - name: Lint application and checks
         run: ruff check app scripts tests
       - name: Run offline business tests

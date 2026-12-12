@@ -1,56 +1,22 @@
-# 本地运行、CI与部署规则
+# Running Trailwise
 
-## 1. 默认部署：本机Mac
+Choose Colab for a live browser-based comparison with no local installation. Choose the Apple Silicon Mac launcher for the full chat interface, semantic embeddings and browser conversation history. The [setup commands](../README.md#run-the-full-web-app-on-a-mac) and the [runtime comparison](../README.md#runtime-and-reproduction) are in the project README.
 
-本轮目标是Apple Silicon Mac上的本地最小原型。应用默认只监听 `127.0.0.1`，浏览器与FastAPI同源；模型服务同样保持本机访问。项目启动与API路径以根目录README及配置示例为准。
+| What you see | What to check |
+| --- | --- |
+| Colab shows the recorded conversation | Continue to **Live comparison in Colab** after **Run all**. Once the model and 85 chunks are ready, type a new question and click **Compare answers**. Both replies are generated or looked up in the active session. |
+| Colab downloads files or one column finishes first | Keep the runtime connected. The initial model download is approximately 2.74 GB. Both columns share the CPU and run in sequence. After a runtime reset, run the notebook again. |
+| Mac launcher reports missing weights or environment | Complete the Python 3.12 setup and pinned model download. The launcher checks snapshots in the local cache and verifies the running model, release and index before reusing a service. [Launcher](../scripts/launch_local.py) |
+| The model shows as offline, or only retrieved text appears | On Mac, inspect the launcher terminal and the model connection in the app status. The default launcher uses port 8765 for FastAPI and 8081 for MLX. An evidence preview on its own cannot demonstrate model generation. |
+| You see a six-fact release | Use the presentation launcher or notebook. Both select the 85-fact package under `documents/abc-six-day/`. The six-fact package under `data/release/` is retained for the original prototype and its tests. |
 
-本轮启动器使用 MLX-LM，模型兼容接口为 `http://127.0.0.1:8081/v1`，应用页面为 `http://127.0.0.1:8765`。LM Studio 仍可作为兼容运行器，其常用端口为 `1234`；端口及实际模型 ID 必须和应用配置一致。连接成功、模型实际已加载、检索路径可用分别检查，不把 HTTP 服务启动当作模型运行成功。[LM Studio文档](https://lmstudio.ai/docs/developer/openai-compat)、[MLX-LM文档](https://github.com/ml-explore/mlx-lm)。
-
-Mac 设置入口为 `python3.12 scripts/setup_mac.py --install`。它在 `~/Library/Caches/Trailwise/nepal-trail-rag/` 创建 `fresh-venv` 和 `model-runtime`，按 `requirements/constraints-mac.txt` 安装 `dev,embeddings,mlx,download` 依赖；不移动项目原环境，也不建立目录符号链接。激活该环境后执行 `python scripts/download_models.py`，下载位置默认是上述 `model-runtime`；固定 revision 在 `config/model_pins.json`，实际 snapshot 位置记录在缓存内的 `model_snapshots.json`。
-
-使用 `python -m scripts.launch_local`，或在完成初始化后双击 `run-local.command`，启动器会选择 Caches 的环境、模型快照与派生索引，设定 CPU embedding 及单进程应用。终端 Ctrl+C 会停止模型和应用两个进程。`run-local.command` 不自动安装依赖或下载模型。
-
-本机发现 `Documents` 被 iCloud FileProvider 管理，旧环境和权重会变成按需下载文件，导致导入和加载等待。因此，把大量可重建生成物放在本机 Caches，代码、受控数据及审核历史仍保留在项目中。原 `.venv/` 与 `runtime/` 保留为 gitignored 的旧生成目录，不是当前启动器的活动环境或模型依据；不自动删除它们。
-
-Caches 不是审核资料的唯一保存位置。依赖、权重和索引可以依据固定版本重建；接受的事实 release、人工审核事件及评估记录应另行保存、版本管理和备份。清理缓存后重新设置/下载，不从旧目录静默恢复未确认资料。普通 Linux CI 继续只安装基础开发依赖，不采用 Mac 设置入口。不要把模型下载、模型 API 调用或需要大内存的整合测试放进普通 CI，也不把权重或索引放入 Git。
-
-Qdrant Local适合首轮单进程应用。多个服务进程不得同时把同一磁盘目录当作各自可写本地索引；如果需要并发或云端服务，另行评估Qdrant服务端及存储管理，再迁移与验收。公开网页也不能直接连接本机模型或本地向量库。
-
-## 2. GitHub Actions首轮配置
-
-`.github/workflows/ci.yml` 只执行可重复的离线质量检查：
-
-1. 固定Python 3.12，安装开发依赖。
-2. 检查受控release：事实/来源哈希、接受状态、字段白名单、排除项与依赖。
-3. 运行Ruff和pytest，验证应用、范围边界、错误处理及数据选择。
-
-触发为pull request、推送main及手动运行。使用最小 `contents: read` 权限、取消同分支旧运行、超时限制，以及完整commit SHA固定第三方Action。SHA来自官方仓库ref API读取，不能凭记忆填写：checkout v4 `11d5960a326750d5838078e36cf38b85af677262`；setup-python v5 `a26af69be951a213d495a4c3e4e4022e16d87065`（2026-11-18观察）。版本更新应人工审查后替换。[GitHub安全建议](https://docs.github.com/en/actions/reference/security/secure-use)。
-
-普通CI不读取LM Studio、不使用Mac模型服务、不下载权重、不要求模型token，也不自动部署。CI通过只证明已执行的代码和数据检查通过，不能证明RAG优于基线。
-
-## 3. 人工模型整合与发布门槛
-
-真实模型整合测试在已审查的本地代码上手动运行，记录模型/量化/runner、embedding revision、数据release、参数、耗时及原始输出。将来若使用self-hosted runner，只允许明确的手动受信任任务；不能让外部PR自动执行在个人Mac上。该工作流当前不启用。
-
-每轮交付须有：通过的静态与业务检查、资料和范围说明、真实运行状态、错误分析，以及用户对本轮变化的验收。新模型或新语料不能因已有CI绿色状态自动获得接受。保留上一版manifest、配置和可重建索引，部署失败时回到匹配的一组版本。
-
-## 4. 公共部署的决定
-
-首轮不做公网发布。需要老师远程演示时，先在受控本机演示或分享经过许可核查的运行记录。若以后明确需要公网应用，先确定托管资源、真实成本与访问人群，并完成以下具体实现和检查后再请求最终发布决定：
-
-- HTTPS与访问控制，模型API和数据库不能直接暴露。
-- 输入长度、输出token、请求频率、并发、超时和错误信息限制；后端密钥留在服务端。
-- 精确来源范围、数据许可与署名展示；对外分享改写文本的BY-SA义务按对应资料处理，不把所有代码或模型一概改成同一许可。
-- 日志最小化、明确保留周期、避免默认收集完整个人行程和会话；健康、实时天气及当前通行仍按现有范围处理。
-- 受控release校验、模型与embedding兼容性、持久化卷与备份/回滚、基本可用性检查。
-
-本地界面不能直接由GitHub Pages承载完整推理服务；它只托管静态资源，后端和模型仍需独立可用的运行环境。不要把部署设计误写成已经公开上线的结果。
+GitHub Actions validates both releases and runs the offline notebook, lint, Python tests and browser-logic tests. A green build covers those checks. Hosted model generation and current weather availability require separate live tests. [CI workflow](../.github/workflows/ci.yml)
 
 ## ABC weather and trail updates
 
-On this Mac, run `./run-abc-live.command` and open `http://127.0.0.1:8765`. This entry uses the 85-record presentation release in [documents/abc-six-day](../documents/abc-six-day). To select another reviewed package explicitly, set `DATA_RELEASE_DIR` before starting the launcher. The server binds to loopback. The model and vector index run locally. Weather and notice requests send public lookup parameters to their respective publishers. User questions and personal information stay on the Mac.
+On a configured Mac, run `./run-abc-live.command` and open `http://127.0.0.1:8765`. This entry uses the 85-record presentation release in [documents/abc-six-day](../documents/abc-six-day). To select another reviewed package explicitly, set `DATA_RELEASE_DIR` before starting the launcher. The server binds to loopback. The model and vector index run locally. Weather and notice requests send public lookup parameters to their respective publishers. User questions and personal information stay on the Mac.
 
-In the English question box, try “Forecast for Deurali tomorrow from 07:00 to 10:00” or “Is the ABC trail currently open?” Reply in the same chat to supply a missing date, reference point or walking window. A point forecast describes one model grid neighbourhood. A question about a whole stage with no representative point prompts for the missing location in the conversation. Forecast subqueries sent through the UI use the educational, on-demand service. Existing offline comparison scripts omit `offer_live_checks`; baseline mode skips live tools. Frozen R38 scores refer to the earlier offline evaluation.
+In the English question box, try “Forecast for Deurali tomorrow from 07:00 to 10:00” or “Is the ABC trail currently open?” Reply in the same chat to supply a missing date, reference point or walking window. A point forecast describes one model grid neighbourhood. A question about a whole stage with no representative point prompts for the missing location in the conversation. Forecast subqueries sent through the UI use the educational, on-demand service. The frozen blind comparison disabled live checks in both modes. Frozen R38 scores refer to the earlier offline evaluation.
 
 For a point and date alone, the app requests daily temperature extremes, precipitation, snowfall and peak gusts from the Open-Meteo Forecast API in Nepal time. The daily response records the lookup time. The provider does not supply a model run timestamp in that response.
 

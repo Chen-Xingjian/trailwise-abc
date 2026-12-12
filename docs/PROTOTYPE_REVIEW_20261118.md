@@ -1,5 +1,7 @@
 # 本轮原型与实验验收材料
 
+> Historical prototype record. For the current 85-fact release and the published evaluation, see the [data guide](../documents/README.md) and [evaluation guide](../evaluation/README.md).
+
 状态：本地最小原型已运行，等待用户对实现及结果验收。这里没有替用户冻结新的实现版本，也没有填写人工成绩。
 
 页面实测：[桌面问答画面](assets/trailwise-workspace.jpg)、[完整桌面页面](assets/trailwise-desktop-full.jpg)、[390px窄屏页面](assets/trailwise-mobile.jpg)。窄屏实测document宽度为390px，没有水平溢出；检查后已恢复桌面视口。

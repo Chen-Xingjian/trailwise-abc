@@ -1,5 +1,7 @@
 # 首轮评估与人工验收
 
+> Historical prototype record. For the current 85-fact release and the published evaluation, see the [data guide](../documents/README.md) and [evaluation guide](../evaluation/README.md).
+
 ## 1. 已确定的最小实验范围
 
 首轮使用R03已接受的六条非距离事实，开发题从既有12题中取8题：D01、D02、D03、D04、D06、D08为正答题；D09与D12为边界题。共24分，分别报告正答18分与边界6分。选题、参考答案及证据位于 `evaluation/`，不得进入检索。

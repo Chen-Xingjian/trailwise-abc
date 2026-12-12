@@ -14,6 +14,17 @@ Open Colab, choose **Run all**, and scroll to **Live comparison in Colab**. Ente
 
 In a hosted CPU test, the guide returned **306 minutes** with the stage record. The baseline said it lacked the trip log and offered a general estimate. Expand **Retrieved guide records** to check which quantity the source measured. Both the test question and any follow-ups run in your own Colab session.
 
+## Explore the project
+
+The [documentation index](docs/README.md) links the current guides and the earlier prototype records.
+
+| To inspect | Start here |
+| --- | --- |
+| How a question becomes two answers | [Architecture and worked example](docs/ARCHITECTURE.md) → [FastAPI handler](app/main.py) → [answer logic](app/service.py) |
+| Which data support the answers | [Data guide](documents/README.md) → [reviewed facts and sources](documents/abc-six-day/) · [five itinerary schedules](documents/ABC_ITINERARY_AUDIT.md) |
+| How the claims were tested | [Evaluation guide and score reproduction](evaluation/README.md) → [saved answers and grades](outputs/abc-control-blind-20261125/) |
+| How to run or troubleshoot the demo | [Colab notebook](notebooks/abc_rag_walkthrough.ipynb) · [Mac setup](#run-the-full-web-app-on-a-mac) · [deployment guide](docs/DEPLOYMENT.md) |
+
 ## What I built
 
 | Engineering decision | Implementation |
